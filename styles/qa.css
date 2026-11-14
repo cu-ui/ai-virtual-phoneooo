@@ -209,6 +209,12 @@
   margin: 0 auto;
 }
 
+.qa-msg-user-row,
+.qa-msg-assistant {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 80px;
+}
+
 /* 用户消息：右对齐轻气泡 */
 .qa-msg-user-row {
   display: flex;

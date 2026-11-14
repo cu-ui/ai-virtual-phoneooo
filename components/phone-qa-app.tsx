@@ -273,7 +273,7 @@ function QaStreamingText({ text }: { text: string }) {
   );
 }
 
-function QaMessageItem({ msg, isStreaming, onRetry, onViewImage }: { msg: QaMsg; isStreaming: boolean; onRetry: (id: string) => void; onViewImage: (url: string) => void }) {
+const QaMessageItem = memo(function QaMessageItem({ msg, isStreaming, onRetry, onViewImage }: { msg: QaMsg; isStreaming: boolean; onRetry: (id: string) => void; onViewImage: (url: string) => void }) {
   const thinkingOnly = isStreaming && !msg.content && (!msg.tools || msg.tools.length === 0);
   // 时序分段渲染：文字与工具行按实际发生顺序交错（连续工具行合并成一组）；
   // 旧消息没有 segments 时回退「工具在顶、文字在下」布局。
@@ -371,7 +371,7 @@ function QaMessageItem({ msg, isStreaming, onRetry, onViewImage }: { msg: QaMsg;
       )}
     </div>
   );
-}
+});
 
 // ── 会话抽屉 ─────────────────────────────────────────
 
