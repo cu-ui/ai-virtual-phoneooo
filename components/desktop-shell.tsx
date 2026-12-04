@@ -1383,7 +1383,7 @@ export function DesktopShell({ initialThemeProfile, initialThemeAssets }: Deskto
     () => collectCssOverrides(draftTheme),
     [draftTheme]
   );
-  const iconEffect = cssOverrides["--desktop-icon-effect"] || "glass";
+  const iconEffect = cssOverrides["--desktop-icon-effect"] || "flat";
   const widgetEffect = cssOverrides["--desktop-widget-effect"] || "glass";
   // Without an uploaded font, legacy theme/custom CSS can provide the normal app font.
   // Once a font file is uploaded, that file becomes the authoritative global font.
@@ -1460,7 +1460,7 @@ export function DesktopShell({ initialThemeProfile, initialThemeAssets }: Deskto
   }, []);
   const wallpaperStyle = useMemo<CSSProperties>(() => {
     if (!wallpaperDataUrl) {
-      return { backgroundColor: "#ffffff" };
+      return { backgroundColor: "#ffffff", backgroundImage: "none" };
     }
     const whiteMaskAlpha = Number((1 - draftTheme.wallpaperOpacity).toFixed(3));
     return {

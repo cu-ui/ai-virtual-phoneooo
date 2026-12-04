@@ -112,7 +112,7 @@ export function DesktopCustomizer({ draft, onDraftChange, onApply, onClose }: De
     onDraftChange(next);
   }
 
-  const iconEffect = draft.cssOverrides["--desktop-icon-effect"] || "glass"
+  const iconEffect = draft.cssOverrides["--desktop-icon-effect"] || "flat"
   const widgetEffect = draft.cssOverrides["--desktop-widget-effect"] || "glass"
   const outlineWidth = draft.cssOverrides["--desktop-outline-width"] || "1.5"
   const outlineOpacity = draft.cssOverrides["--desktop-outline-opacity"] || "1"

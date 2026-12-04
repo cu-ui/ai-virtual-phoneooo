@@ -53,9 +53,9 @@
   --c-overlay: rgba(0, 0, 0, 0.35);
 
   /* ── 桌面系统图标专属配色（实心） ── */
-  --c-desktop-icon: #ffffff;
+  --c-desktop-icon: #808080;
   --c-desktop-icon-bg: #c7b8ff;
-  --c-desktop-icon-box: rgba(255, 255, 255, 0.01);
+  --c-desktop-icon-box: #ffffff;
 
   /* ── 图标色板 9（全部 flat hex） ── */
   --c-icon-blue: #5B8FB966;
