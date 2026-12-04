@@ -3843,12 +3843,6 @@ function consumeStoredOAuthCallback(expectedState: string): McpOAuthCallbackStat
     return callback;
 }
 
-export function hasPendingMcpOAuthCallback(): boolean {
-    const pending = readStorageJson<McpOAuthPendingState>(MCP_OAUTH_PENDING_STORAGE_KEY);
-    const callback = readStorageJson<McpOAuthCallbackState>(MCP_OAUTH_CALLBACK_STORAGE_KEY);
-    return Boolean(pending?.state && callback?.state && pending.state === callback.state);
-}
-
 export async function completePendingMcpOAuthCallback(): Promise<{ completed: boolean; success?: boolean; error?: string; serverName?: string }> {
     const pending = readStorageJson<McpOAuthPendingState>(MCP_OAUTH_PENDING_STORAGE_KEY);
     const callback = readStorageJson<McpOAuthCallbackState>(MCP_OAUTH_CALLBACK_STORAGE_KEY);

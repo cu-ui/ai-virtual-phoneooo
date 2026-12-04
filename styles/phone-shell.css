@@ -1174,27 +1174,6 @@
     display: none;
   }
 
-  .app-root.splash-root {
-    width: 100vw;
-    height: 100lvh;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-start;
-    overflow: hidden;
-    background: var(--c-page-body-bg);
-  }
-
-  .splash-shell-wrap {
-    width: var(--phone-screen-width);
-    transform-origin: top left;
-  }
-
-  .splash-shell-wrap .phone-case,
-  .splash-shell-wrap .phone-frame {
-    width: var(--phone-screen-width);
-  }
 }
 
 .settings-main-menu,
@@ -1283,29 +1262,6 @@ html[data-force-mobile] .phone-shell-wrap .phone-frame::after {
   display: none;
 }
 
-html[data-force-mobile] .app-root.splash-root {
-  width: 100vw;
-  height: 100lvh;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
-  overflow: hidden;
-  background: var(--c-page-body-bg);
-}
-
-html[data-force-mobile] .splash-shell-wrap {
-  width: var(--phone-screen-width);
-  transform-origin: top left;
-}
-
-html[data-force-mobile] .splash-shell-wrap .phone-case,
-html[data-force-mobile] .splash-shell-wrap .phone-frame {
-  width: var(--phone-screen-width);
-}
-
-
 /* ── 无壳化：全设备统一手机布局 ──
    壳的边框/圆角/金属装饰全部取消，App 在任何设备上都是"铺满高度、宽度自适应
    （受 --shell-max-width 封顶）"的形态。原 @media 移动块与 data-force-mobile
@@ -1365,29 +1321,6 @@ html[data-force-mobile] .splash-shell-wrap .phone-frame {
 .phone-shell-wrap .phone-frame::before,
 .phone-shell-wrap .phone-frame::after {
   display: none;
-}
-
-.app-root.splash-root {
-  /* base.css 给开屏根容器限了 min(1120px, 92vw)，特异性更高会盖掉无壳铺满——显式还原 */
-  width: auto;
-  height: auto;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  overflow: hidden;
-  background: var(--c-page-body-bg);
-}
-
-.splash-shell-wrap {
-  width: var(--phone-screen-width);
-  transform-origin: top left;
-}
-
-.splash-shell-wrap .phone-case,
-.splash-shell-wrap .phone-frame {
-  width: var(--phone-screen-width);
 }
 
 /* 登录页例外：无壳块把 .app-root 设为 flex + align-items:flex-start，

@@ -1,19 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight } from "lucide-react";
 
 import { AccountGate } from "@/components/auth/account-gate";
 import { CloudBackupScheduler } from "@/components/cloud-backup-scheduler";
 import { MediaMaintenanceScheduler } from "@/components/media-maintenance-scheduler";
 import { DesktopShell } from "./desktop-shell";
-import { SplashAnimation } from "./splash-animation";
 import { MusicProvider } from "@/lib/music-context";
 import { hydrateKvDb } from "@/lib/kv-db";
 import { getThemeAssetMap, readThemeProfile } from "@/lib/theme-storage";
 import { resolveActiveIconSkins, type ThemeProfile } from "@/lib/theme-types";
 import { applyShellZoom, isMobileShell } from "@/lib/mobile-shell";
-import { hasPendingMcpOAuthCallback } from "@/lib/tool-executor";
 import { shouldRequestPwaFullscreen } from "@/lib/pwa-display-mode";
 
 const TEXT = {
@@ -24,11 +21,6 @@ const BUILTIN_FONT_URLS = [
   "/fonts/huiwen.woff2",
   "/fonts/huiwen.woff2",
   "/fonts/special-elite.woff2",
-  "/fonts/splash/instrument-serif-regular-400.woff2",
-  "/fonts/splash/instrument-serif-italic-400.woff2",
-  "/fonts/splash/inter-300.woff2",
-  "/fonts/splash/inter-400.woff2",
-  "/fonts/splash/inter-500.woff2",
   "/fonts/splash/major-mono-display-400.woff2",
   "/fonts/splash/jetbrains-mono-300.woff2",
   "/fonts/splash/jetbrains-mono-400.woff2",
@@ -59,11 +51,6 @@ const BUILTIN_FONT_URLS = [
 ] as const;
 
 const BUILTIN_FONT_LOAD_SPECS = [
-  '400 1em "Instrument Serif"',
-  'italic 400 1em "Instrument Serif"',
-  '300 1em "Inter"',
-  '400 1em "Inter"',
-  '500 1em "Inter"',
   '400 1em "Major Mono Display"',
   '300 1em "JetBrains Mono"',
   '400 1em "JetBrains Mono"',
@@ -148,34 +135,6 @@ async function warmBuiltinFonts(shouldStop: () => boolean): Promise<void> {
   await Promise.all(BUILTIN_FONT_LOAD_SPECS.map((spec) => document.fonts.load(spec).catch(() => [])));
 }
 
-function SplashScreen({ ready = false, onEnter }: { ready?: boolean; onEnter?: () => void }) {
-  return (
-    <main className="app-root splash-root">
-      <section
-        className="phone-shell-wrap splash-shell-wrap"
-        aria-label={TEXT.loading}
-      >
-        <div className="phone-case">
-          <div className="phone-frame">
-            <div className="phone-shell splash-phone-screen">
-              <SplashAnimation />
-              <button
-                type="button"
-                className={ready ? "splash-enter-button splash-enter-button-show" : "splash-enter-button"}
-                onClick={onEnter}
-                disabled={!ready}
-                aria-label="Enter"
-              >
-                <ArrowRight size={18} strokeWidth={1.8} />
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-  );
-}
-
 type PreparedDesktopTheme = {
   profile: ThemeProfile;
   assets: Record<string, string>;
@@ -228,7 +187,6 @@ async function prepareDesktopThemeForFirstPaint(): Promise<PreparedDesktopTheme>
 export function MainApp() {
   const [preparedDesktopTheme, setPreparedDesktopTheme] = useState<PreparedDesktopTheme | null>(null);
   const [hydrated, setHydrated] = useState(false);
-  const [splashDismissed, setSplashDismissed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -251,9 +209,6 @@ export function MainApp() {
       if (cancelled) return;
       setPreparedDesktopTheme(nextPreparedTheme);
       setHydrated(true);
-      if (hasPendingMcpOAuthCallback()) {
-        setSplashDismissed(true);
-      }
     })();
 
     // 安卓全屏兜底。是否请求全屏在每次点击时读取（渠道默认 + 用户「显示系统状态栏」偏好），
@@ -293,10 +248,8 @@ export function MainApp() {
 
   return (
     <AccountGate>
-      {!splashDismissed ? (
-        <SplashScreen ready={hydrated} onEnter={() => setSplashDismissed(true)} />
-      ) : (
-        <main className="app-root">
+      <main className="app-root">
+        {hydrated ? (
           <MusicProvider>
             <DesktopShell
               initialThemeProfile={preparedDesktopTheme?.profile}
@@ -305,8 +258,10 @@ export function MainApp() {
             <CloudBackupScheduler />
             <MediaMaintenanceScheduler />
           </MusicProvider>
-        </main>
-      )}
+        ) : (
+          <div className="loading-card">{TEXT.loading}</div>
+        )}
+      </main>
     </AccountGate>
   );
 }
