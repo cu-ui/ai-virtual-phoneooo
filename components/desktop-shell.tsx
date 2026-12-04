@@ -1188,6 +1188,38 @@ export function DesktopShell({ initialThemeProfile, initialThemeAssets }: Deskto
   const [diyTemplates, setDiyTemplates] = useState<DIYWidgetTemplate[]>([]);
 
   useEffect(() => {
+    const handleNativeBack = (event: Event) => {
+      const visibleButtons = (selector: string) => Array.from(document.querySelectorAll<HTMLButtonElement>(selector))
+        .filter(button => !button.disabled && button.getClientRects().length > 0);
+      const backButton = visibleButtons(".phone-shell.app-open-shell button[aria-label='返回']").at(-1)
+        ?? visibleButtons(".phone-shell.app-open-shell button.page-back-btn:not([aria-label])").at(-1);
+
+      if (backButton) {
+        event.preventDefault();
+        backButton.click();
+        return;
+      }
+      if (activeAppRef.current) {
+        event.preventDefault();
+        setActiveApp(null);
+        return;
+      }
+      if (openFolderId) {
+        event.preventDefault();
+        setOpenFolderId(null);
+        return;
+      }
+      if (editMode) {
+        event.preventDefault();
+        setEditMode(false);
+      }
+    };
+
+    window.addEventListener("float:native-back", handleNativeBack);
+    return () => window.removeEventListener("float:native-back", handleNativeBack);
+  }, [editMode, openFolderId]);
+
+  useEffect(() => {
     if (showWidgetPicker) {
       setDiyTemplates(loadDIYTemplates());
     }

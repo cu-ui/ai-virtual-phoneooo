@@ -16,6 +16,9 @@ SillyTavern/
 tsconfig.tsbuildinfo
 .idea/
 .vscode/
+android-shell/.gradle/
+android-shell/local.properties
+android-shell/**/build/
 .wx-media/
 .claude/
 .agents/
