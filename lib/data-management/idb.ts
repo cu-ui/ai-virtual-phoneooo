@@ -177,6 +177,18 @@ function formatImportError(error: unknown): string {
   return String(error);
 }
 
+async function restoreKvMedia(value: string, resolver?: MediaResolver): Promise<string> {
+  if (!value.includes("__aiPhoneMediaRef") && !value.includes("__aiPhoneBlob")) return value;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    return value;
+  }
+  const restored = await deserializeValue(parsed, resolver);
+  return JSON.stringify(restored) ?? value;
+}
+
 function getStoreNames(db: IDBDatabase, source: IndexedDbSource): string[] {
   const all = Array.from(db.objectStoreNames);
   return source.stores?.filter((store) => all.includes(store)) ?? all;
@@ -455,20 +467,21 @@ export async function importSource(payload: SourceBackup, overwrite = false, res
   if (payload.type === "kv") {
     try {
       for (const record of payload.records) {
+        const incomingValue = await restoreKvMedia(record.value, resolver);
         const existing = kvGet(record.key);
         const exists = existing !== null;
         if (!exists) {
-          await kvSetAsync(record.key, record.value);
+          await kvSetAsync(record.key, incomingValue);
           result.added += 1;
           continue;
         }
         if (overwrite) {
-          await kvSetAsync(record.key, record.value);
+          await kvSetAsync(record.key, incomingValue);
           result.overwritten += 1;
           continue;
         }
-        const merged = tryMergeJsonArrayByKey(existing, record.value)
-          ?? tryReplaceEmptyJsonValue(existing, record.value);
+        const merged = tryMergeJsonArrayByKey(existing, incomingValue)
+          ?? tryReplaceEmptyJsonValue(existing, incomingValue);
         if (!merged) {
           result.skipped += 1;
           continue;
