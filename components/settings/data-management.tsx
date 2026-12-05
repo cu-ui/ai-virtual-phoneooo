@@ -134,28 +134,28 @@ function DataSectionTitle({ children }: { children: string }) {
   );
 }
 
-type ModuleChipItem = {
-  id: DataModuleId;
+type ModuleChipItem<T extends string = DataModuleId> = {
+  id: T;
   label: string;
   meta?: string;
 };
 
-function ModuleChipSelector({
+function ModuleChipSelector<T extends string>({
   items,
   selectedIds,
   onChange,
   ariaLabel,
 }: {
-  items: ModuleChipItem[];
-  selectedIds: DataModuleId[];
-  onChange: (ids: DataModuleId[]) => void;
+  items: ModuleChipItem<T>[];
+  selectedIds: T[];
+  onChange: (ids: T[]) => void;
   ariaLabel: string;
 }) {
   return (
     <div className="data-module-chip-grid" role="group" aria-label={ariaLabel}>
       {items.map((item) => {
         const selected = selectedIds.includes(item.id);
-        const Icon = MODULE_ICONS[item.id];
+        const Icon = MODULE_ICONS[item.id as DataModuleId] ?? Archive;
         return (
           <button
             key={item.id}
@@ -237,7 +237,7 @@ function ModulePieChart({ modules, totalBytes }: { modules: ModuleStats[]; total
   );
 }
 
-function moduleLabel(id: DataModuleId): string {
+function moduleLabel(id: string): string {
   return DATA_MODULES.find((module) => module.id === id)?.label ?? id;
 }
 
@@ -258,7 +258,7 @@ function formatTime(value?: string): string {
 export function DataManagement({ onNotice }: DataManagementProps) {
   const [snapshot, setSnapshot] = useState<DataSnapshot | null>(null);
   const [selectedExportModules, setSelectedExportModules] = useState<DataModuleId[]>(ALL_MODULE_IDS);
-  const [selectedImportModules, setSelectedImportModules] = useState<DataModuleId[]>([]);
+  const [selectedImportModules, setSelectedImportModules] = useState<string[]>([]);
   const [selectedClearModules, setSelectedClearModules] = useState<DataModuleId[]>([]);
   const [pendingImport, setPendingImport] = useState<PendingImport | null>(null);
   const [pendingExport, setPendingExport] = useState<PendingExport | null>(null);
@@ -391,7 +391,7 @@ export function DataManagement({ onNotice }: DataManagementProps) {
     () => DATA_MODULES.map((module) => ({ id: module.id, label: module.label })),
     [],
   );
-  const pendingImportItems = useMemo<ModuleChipItem[]>(
+  const pendingImportItems = useMemo<ModuleChipItem<string>[]>(
     () => pendingImport?.envelope.manifest.modules.map((module) => ({
       id: module.id,
       label: module.label,
@@ -486,7 +486,7 @@ export function DataManagement({ onNotice }: DataManagementProps) {
     setConfirmRequest({ type: "import", moduleIds: selectedImportModules, labels, overwrite });
   };
 
-  const executeImport = (moduleIds: DataModuleId[], overwrite = false) => runAction("导入中", async () => {
+  const executeImport = (moduleIds: string[], overwrite = false) => runAction("导入中", async () => {
     if (!pendingImport) return "请先选择备份文件。";
     const result: ImportResult = await importBackupBlob(pendingImport.file, moduleIds, { overwrite });
     setPendingImport(null);

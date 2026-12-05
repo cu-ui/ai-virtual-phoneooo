@@ -93,7 +93,7 @@ export type LocalStorageSourceBackup = {
 export type SourceBackup = IndexedDbSourceBackup | KvSourceBackup | LocalStorageSourceBackup;
 
 export type ModulePayload = {
-  moduleId: DataModuleId;
+  moduleId: string;
   sources: SourceBackup[];
 };
 
@@ -136,7 +136,7 @@ export type BackupManifest = {
   createdAt: string;
   origin: string;
   modules: Array<{
-    id: DataModuleId;
+    id: string;
     label: string;
     records: number;
     bytes: number;

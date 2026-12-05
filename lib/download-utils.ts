@@ -1,7 +1,32 @@
 export type DownloadFileOptions = {
     disableNativeShare?: boolean;
     nativeShareOnly?: boolean;
+    useNativeSave?: boolean;
 };
+
+type AndroidShellDownloadBridge = {
+    beginFileSave: (filename: string) => boolean;
+    appendFileChunk: (base64: string) => boolean;
+    finishFileSave: () => boolean;
+    cancelFileSave: () => void;
+};
+
+async function saveWithAndroidShell(blob: Blob, filename: string, bridge: AndroidShellDownloadBridge): Promise<void> {
+    if (!bridge.beginFileSave(filename)) throw new Error("无法创建备份文件，请重试。");
+    try {
+        const chunkSize = 48 * 1024;
+        for (let offset = 0; offset < blob.size; offset += chunkSize) {
+            const bytes = new Uint8Array(await blob.slice(offset, offset + chunkSize).arrayBuffer());
+            let binary = "";
+            for (let index = 0; index < bytes.length; index += 1) binary += String.fromCharCode(bytes[index]);
+            if (!bridge.appendFileChunk(btoa(binary))) throw new Error("备份写入失败，请重试。");
+        }
+        if (!bridge.finishFileSave()) throw new Error("无法打开系统文件保存窗口，请重试。");
+    } catch (error) {
+        bridge.cancelFileSave();
+        throw error;
+    }
+}
 
 export function isAndroidBrowser(): boolean {
     return typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent);
@@ -15,6 +40,14 @@ export function isIOSBrowser(): boolean {
 }
 
 export async function downloadFile(blob: Blob, filename: string, options: DownloadFileOptions = {}): Promise<void> {
+    const shell = typeof window !== "undefined"
+        ? (window as Window & { AndroidShell?: AndroidShellDownloadBridge }).AndroidShell
+        : undefined;
+    if (options.useNativeSave && shell) {
+        await saveWithAndroidShell(blob, filename, shell);
+        return;
+    }
+
     const url = URL.createObjectURL(blob);
     const anchorDownload = () => {
         const a = document.createElement("a");

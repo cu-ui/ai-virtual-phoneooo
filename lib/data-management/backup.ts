@@ -279,10 +279,10 @@ export async function downloadBackupBlob(blob: Blob, manifest: BackupManifest, o
   // lets the user select it for import (a custom .aiphone extension is greyed
   // out on iOS, which has no UTI for it). The backup is validated by the
   // manifest's format/version on import, not by the file extension.
-  await downloadFile(zipBlob, `ai-phone-backup-${date}.zip`, options);
+  await downloadFile(zipBlob, `ai-phone-backup-${date}.zip`, { ...options, useNativeSave: true });
 }
 
-export async function importBackupBlob(blob: Blob, moduleIds?: DataModuleId[], options: ImportOptions = {}): Promise<ImportResult> {
+export async function importBackupBlob(blob: Blob, moduleIds?: string[], options: ImportOptions = {}): Promise<ImportResult> {
   const zip = await JSZip.loadAsync(blob);
   const manifestFile = zip.file("manifest.json");
   if (!manifestFile) throw new Error("备份文件缺少 manifest.json");

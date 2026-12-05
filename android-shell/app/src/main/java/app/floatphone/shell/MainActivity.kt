@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.Settings
+import android.util.Base64
 import android.webkit.CookieManager
 import android.webkit.DownloadListener
 import android.webkit.JavascriptInterface
@@ -21,6 +22,8 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import java.io.File
+import java.io.FileOutputStream
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -42,6 +45,10 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private val fileSaveLock = Any()
+    private var fileSaveOutput: FileOutputStream? = null
+    private var pendingSaveFile: File? = null
+    private var pendingSaveName = "backup.zip"
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -50,6 +57,26 @@ class MainActivity : AppCompatActivity() {
         filePathCallback = null
         val data = result.data?.data
         callback.onReceiveValue(if (data != null) arrayOf(data) else emptyArray())
+    }
+
+    private val saveFileLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/octet-stream")
+    ) { uri ->
+        val source = pendingSaveFile
+        pendingSaveFile = null
+        if (uri == null || source == null) {
+            source?.delete()
+            return@registerForActivityResult
+        }
+        runCatching {
+            val output = contentResolver.openOutputStream(uri) ?: error("无法写入所选文件")
+            output.use { target -> source.inputStream().use { input -> input.copyTo(target) } }
+        }.onSuccess {
+            Toast.makeText(this, "备份已保存", Toast.LENGTH_SHORT).show()
+        }.onFailure {
+            Toast.makeText(this, "备份保存失败，请重试", Toast.LENGTH_LONG).show()
+        }
+        source.delete()
     }
 
     private val notifPermissionLauncher = registerForActivityResult(
@@ -229,6 +256,50 @@ class MainActivity : AppCompatActivity() {
     inner class ShellBridge {
         @JavascriptInterface
         fun getVersion(): String = VERSION
+
+        @JavascriptInterface
+        fun beginFileSave(filename: String): Boolean = synchronized(fileSaveLock) {
+            runCatching {
+                fileSaveOutput?.close()
+                pendingSaveFile?.delete()
+                val safeName = filename.substringAfterLast('/').substringAfterLast('\\')
+                    .replace(Regex("[^\\w. -]"), "_")
+                    .take(120)
+                    .ifBlank { "backup.zip" }
+                pendingSaveName = safeName
+                pendingSaveFile = File(cacheDir, "export-${System.currentTimeMillis()}.tmp")
+                fileSaveOutput = FileOutputStream(pendingSaveFile!!)
+                true
+            }.getOrDefault(false)
+        }
+
+        @JavascriptInterface
+        fun appendFileChunk(base64: String): Boolean = synchronized(fileSaveLock) {
+            runCatching {
+                val output = fileSaveOutput ?: return false
+                output.write(Base64.decode(base64, Base64.DEFAULT))
+                true
+            }.getOrDefault(false)
+        }
+
+        @JavascriptInterface
+        fun finishFileSave(): Boolean = synchronized(fileSaveLock) {
+            runCatching {
+                fileSaveOutput?.close()
+                fileSaveOutput = null
+                val filename = pendingSaveName
+                runOnUiThread { saveFileLauncher.launch(filename) }
+                true
+            }.getOrDefault(false)
+        }
+
+        @JavascriptInterface
+        fun cancelFileSave() = synchronized(fileSaveLock) {
+            runCatching { fileSaveOutput?.close() }
+            fileSaveOutput = null
+            pendingSaveFile?.delete()
+            pendingSaveFile = null
+        }
 
         /** 打开本应用的系统设置页（引导用户关电池限制、开自启动）。 */
         @JavascriptInterface
