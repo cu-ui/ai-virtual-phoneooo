@@ -77,7 +77,7 @@ type PendingCloudRestore = {
 
 type ConfirmRequest =
   | { type: "export"; moduleIds: DataModuleId[]; labels: string }
-  | { type: "import"; moduleIds: DataModuleId[]; labels: string; overwrite: boolean }
+  | { type: "import"; moduleIds: string[]; labels: string; overwrite: boolean }
   | { type: "clear"; moduleIds: DataModuleId[]; labels: string }
   | { type: "media-maintenance" }
   | { type: "orphan-theme" };
@@ -162,7 +162,7 @@ function ModuleChipSelector<T extends string>({
             type="button"
             className="data-module-chip"
             aria-pressed={selected}
-            style={iconStyle(MODULE_ACCENTS[item.id])}
+            style={iconStyle(MODULE_ACCENTS[item.id as DataModuleId] ?? "currentColor")}
             {...(selected ? { "data-selected": "" } : {})}
             onClick={() => {
               if (selected) onChange(selectedIds.filter((id) => id !== item.id));
@@ -490,6 +490,7 @@ export function DataManagement({ onNotice }: DataManagementProps) {
     if (!pendingImport) return "请先选择备份文件。";
     const result: ImportResult = await importBackupBlob(pendingImport.file, moduleIds, { overwrite });
     setPendingImport(null);
+    if (result.errors.length === 0) window.setTimeout(() => window.location.reload(), 1500);
     const summary = `导入完成：新增 ${result.added}，跳过 ${result.skipped}，覆盖 ${result.overwritten}`;
     if (result.errors.length > 0) {
       const firstError = result.errors[0] ? `首个错误：${result.errors[0]}。` : "";
